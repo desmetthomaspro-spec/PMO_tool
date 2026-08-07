@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp, useProject, useProjectTasks } from '../store/AppContext';
 import { KanbanBoard } from '../components/KanbanBoard';
 import { GanttChart } from '../components/GanttChart';
@@ -13,6 +13,7 @@ type Tab = 'kanban' | 'gantt';
 export function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const project = useProject(projectId);
   const tasks = useProjectTasks(projectId);
   const { updateProject, deleteProject, updateTask, deleteTask } = useApp();
@@ -22,6 +23,18 @@ export function ProjectPage() {
   const [deletingProject, setDeletingProject] = useState(false);
   const [ganttEditingTaskId, setGanttEditingTaskId] = useState<string | undefined>();
 
+  // Deep-link support: /projects/:id?task=<taskId> opens that task's modal directly.
+  useEffect(() => {
+    const taskId = searchParams.get('task');
+    if (taskId) {
+      setGanttEditingTaskId(taskId);
+      const next = new URLSearchParams(searchParams);
+      next.delete('task');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   if (!project) {
     return <Navigate to="/" replace />;
   }
@@ -30,7 +43,7 @@ export function ProjectPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <Link to="/" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
+      <Link to="/" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -44,34 +57,34 @@ export function ProjectPage() {
             style={{ backgroundColor: project.color }}
           />
           <div>
-            <h1 className="text-2xl font-semibold text-slate-900">{project.name}</h1>
-            {project.description && <p className="text-sm text-slate-500">{project.description}</p>}
+            <h1 className="font-display text-2xl font-semibold text-fg">{project.name}</h1>
+            {project.description && <p className="text-sm text-muted">{project.description}</p>}
           </div>
         </div>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setEditingProject(true)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-white"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-fg hover:bg-surface-hover"
           >
             Modifier
           </button>
           <button
             type="button"
             onClick={() => setDeletingProject(true)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-danger hover:bg-danger-soft"
           >
             Supprimer
           </button>
         </div>
       </div>
 
-      <div className="mb-4 flex gap-1 border-b border-slate-200">
+      <div className="mb-4 flex gap-1 border-b border-border">
         <button
           type="button"
           onClick={() => setTab('kanban')}
           className={`border-b-2 px-3 py-2 text-sm font-medium ${
-            tab === 'kanban' ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-700'
+            tab === 'kanban' ? 'border-accent text-accent-strong' : 'border-transparent text-muted hover:text-fg'
           }`}
         >
           Kanban
@@ -80,7 +93,7 @@ export function ProjectPage() {
           type="button"
           onClick={() => setTab('gantt')}
           className={`border-b-2 px-3 py-2 text-sm font-medium ${
-            tab === 'gantt' ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-700'
+            tab === 'gantt' ? 'border-accent text-accent-strong' : 'border-transparent text-muted hover:text-fg'
           }`}
         >
           Gantt

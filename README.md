@@ -16,9 +16,18 @@ entre tâches — par projet ou tous projets confondus.
   flèches de dépendance entre tâches, ligne "aujourd'hui", zoom compact/détaillé.
 - **Vue Gantt globale** (`/gantt`) : toutes les tâches de tous les projets,
   regroupées par projet.
+- **Tableau de bord** (page d'accueil) : échéances proches (7 jours), tâches
+  en retard, et tâches bloquantes (celles dont dépendent le plus d'autres
+  tâches) — cliquer sur une tâche ouvre directement sa fiche.
+- **Génération de présentation** (`/presentation`) : sélectionnez un ou
+  plusieurs projets pour générer un support HTML/CSS autonome (fixe 16:9,
+  animé, exportable en un seul fichier) résumant avancement, échéances et
+  risques — voir ci-dessous.
 - **Persistance locale** : toutes les données sont sauvegardées dans le
   `localStorage` du navigateur — aucun serveur ni base de données à installer.
 - Protection contre les **dépendances circulaires** lors de l'ajout d'une dépendance.
+- **Thème clair/sombre**, avec bascule persistée et typographie distinctive
+  (Fraunces + Work Sans) — voir « Système de design » ci-dessous.
 
 ## Lancer le projet en local
 
@@ -72,6 +81,60 @@ de GitHub Pages (qui ne fait aucune réécriture d'URL côté serveur) :
 - Le routage utilise `HashRouter` (URLs du type `.../#/gantt`), pour qu'un
   rafraîchissement de page sur une route profonde (ex. `/projects/xyz`)
   ne retourne pas une 404 GitHub Pages.
+
+## Génération de présentation
+
+La page **Présentation** (`/presentation`) construit, entièrement côté
+client, un support HTML/CSS autonome pour un ou plusieurs projets choisis :
+diapositive de titre, vue d'ensemble (avancement, répartition par statut),
+échéances & risques (retards / échéances proches / tâches bloquantes — les
+mêmes données que le tableau de bord), comparatif si plusieurs projets sont
+sélectionnés, et diapositive de clôture. Deux densités sont proposées :
+« Détaillée » (plus de diapositives, pour une lecture asynchrone) et
+« Synthétique » (une diapositive par projet, pour une présentation orale).
+
+Le résultat peut être ouvert en plein écran ou téléchargé en `.html` — un
+fichier unique, sans dépendance, à ouvrir dans n'importe quel navigateur
+(navigation au clavier/tactile/molette, mise à l'échelle automatique).
+
+Le design suit les lignes directrices du skill Claude
+[`frontend-slides`](https://github.com/zarazhangrui/frontend-slides) (vendu
+dans `.claude/skills/frontend-slides/`, licence MIT) : stage fixe 1920×1080
+mis à l'échelle globalement (jamais de réagencement du contenu par appareil),
+animations d'entrée en cascade, typographies distinctives (Fraunces,
+Work Sans, JetBrains Mono — pas de police système générique). La génération
+étant ici programmatique (le site déployé n'a pas d'IA en ligne pour
+converser sur le style au moment de la génération), un seul système visuel
+« sur mesure » a été conçu une fois en code plutôt que le parcours interactif
+habituel du skill (3 previews de style, questions-réponses) ; les
+diapositives restent, elles, entièrement générées dynamiquement à partir des
+données réelles des projets sélectionnés.
+
+## Système de design
+
+L'interface applique les principes du skill Claude
+[`power-design`](https://github.com/ItsssssJack/power-design) (vendu dans
+`.claude/skills/power-design/`, licence MIT — voir `principles/web-principles.md`
+pour les 20 règles suivies) :
+
+- **Tokens de couleur sémantiques** (`src/index.css`) : les composants ne
+  référencent jamais une couleur brute (`slate-500`, `blue-600`…) mais des
+  rôles (`bg-surface`, `text-fg`, `text-muted`, `border-border`, `bg-accent`,
+  `text-danger`…). Le mode sombre redéfinit uniquement ces tokens sous
+  `[data-theme="dark"]` — aucun composant n'a besoin de connaître le thème
+  actif. Bascule dans l'en-tête, persistée en `localStorage`, appliquée avant
+  le premier rendu (script inline dans `index.html`) pour éviter le flash du
+  mauvais thème.
+- **Typographie distinctive** : Fraunces (titres, gros chiffres) + Work Sans
+  (texte courant) via Google Fonts — pas de police système générique.
+- **États de focus visibles** : un seul style `:focus-visible` global (≥2px,
+  couleur d'accent) couvre tous les éléments interactifs au clavier, sans
+  anneau visible pour la souris.
+- `prefers-reduced-motion` respecté globalement.
+
+Le même tandem Fraunces/Work Sans est utilisé par le générateur de
+présentation (voir plus haut), pour une identité visuelle cohérente entre
+l'application et ses exports.
 
 ## Stack technique
 

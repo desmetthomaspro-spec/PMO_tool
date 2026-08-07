@@ -1,16 +1,118 @@
 @import "tailwindcss";
 
+/* Manual dark-mode toggle: an element carrying [data-theme="dark"] (set on
+   <html> by the inline script in index.html + the ThemeToggle component)
+   activates the `dark:` variant, instead of relying on prefers-color-scheme
+   alone. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* === Typography — distinctive display/body pairing, not system defaults === */
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  /* === Semantic color tokens (light theme = defaults) ===
+     Built on Tailwind's own OKLCH palette so ramps stay perceptually even;
+     components reference only these role names, never raw palette classes. */
+  --color-canvas: var(--color-slate-100);
+  --color-surface: var(--color-white);
+  --color-surface-hover: var(--color-slate-50);
+  --color-fg: var(--color-slate-900);
+  --color-muted: var(--color-slate-500);
+  --color-subtle: var(--color-slate-400);
+  --color-border: var(--color-slate-200);
+  --color-border-strong: var(--color-slate-300);
+  --color-hairline: var(--color-slate-100);
+
+  --color-accent: var(--color-blue-600);
+  --color-accent-strong: var(--color-blue-700);
+  --color-accent-soft: var(--color-blue-50);
+  --color-accent-fg: var(--color-white);
+  --color-focus: var(--color-blue-600);
+
+  --color-danger: var(--color-red-600);
+  --color-danger-strong: var(--color-red-700);
+  --color-danger-soft: var(--color-red-50);
+  --color-danger-fg: var(--color-white);
+
+  --color-warning: var(--color-amber-600);
+  --color-warning-soft: var(--color-amber-50);
+
+  --color-violet: var(--color-violet-600);
+  --color-violet-soft: var(--color-violet-50);
+}
+
+/* === Dark theme: remap the same semantic names, components never change === */
+[data-theme="dark"] {
+  --color-canvas: var(--color-slate-950);
+  --color-surface: var(--color-slate-900);
+  --color-surface-hover: var(--color-slate-800);
+  --color-fg: var(--color-slate-100);
+  --color-muted: var(--color-slate-400);
+  --color-subtle: var(--color-slate-500);
+  --color-border: var(--color-slate-800);
+  --color-border-strong: var(--color-slate-700);
+  --color-hairline: var(--color-slate-800);
+
+  --color-accent: var(--color-blue-500);
+  --color-accent-strong: var(--color-blue-400);
+  --color-accent-soft: color-mix(in oklch, var(--color-blue-500) 20%, var(--color-slate-900));
+  --color-accent-fg: var(--color-slate-950);
+  --color-focus: var(--color-blue-400);
+
+  --color-danger: var(--color-red-400);
+  --color-danger-strong: var(--color-red-300);
+  --color-danger-soft: color-mix(in oklch, var(--color-red-500) 20%, var(--color-slate-900));
+  --color-danger-fg: var(--color-slate-950);
+
+  --color-warning: var(--color-amber-400);
+  --color-warning-soft: color-mix(in oklch, var(--color-amber-500) 20%, var(--color-slate-900));
+
+  --color-violet: var(--color-violet-400);
+  --color-violet-soft: color-mix(in oklch, var(--color-violet-500) 20%, var(--color-slate-900));
+}
+
 html, body, #root {
   height: 100%;
 }
 
+/* Lets native form controls (date picker icon, select arrows, scrollbars)
+   render with dark-appropriate chrome instead of staying light. */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  @apply bg-slate-100 text-slate-900 antialiased;
+  background: var(--color-canvas);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* One visible focus style everywhere (WCAG 2.4.11/2.4.13): keyboard users
+   always see it, mouse users never do (:focus-visible). */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -21,6 +123,6 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background-color: rgb(203 213 225);
+  background-color: var(--color-border-strong);
   border-radius: 9999px;
 }

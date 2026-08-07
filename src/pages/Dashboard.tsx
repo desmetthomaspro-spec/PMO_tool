@@ -1,14 +1,17 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp, useProjects, useTasks } from '../store/AppContext';
 import type { Project } from '../types';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectModal } from '../components/ProjectModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { InsightsPanel } from '../components/InsightsPanel';
 
 export function Dashboard() {
   const projects = useProjects();
   const tasks = useTasks();
   const { addProject, updateProject, deleteProject } = useApp();
+  const navigate = useNavigate();
 
   const [editingProject, setEditingProject] = useState<Project | undefined>();
   const [creating, setCreating] = useState(false);
@@ -18,15 +21,15 @@ export function Dashboard() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Projets</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="font-display text-2xl font-semibold text-fg">Projets</h1>
+          <p className="text-sm text-muted">
             {projects.length} projet{projects.length > 1 ? 's' : ''}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-strong"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 5v14M5 12h14" strokeLinecap="round" />
@@ -35,13 +38,21 @@ export function Dashboard() {
         </button>
       </div>
 
+      {projects.length > 0 && (
+        <InsightsPanel
+          projects={projects}
+          tasks={tasks}
+          onSelectTask={(task) => navigate(`/projects/${task.projectId}?task=${task.id}`)}
+        />
+      )}
+
       {projects.length === 0 ? (
-        <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-200 text-center">
-          <p className="text-slate-500">Aucun projet pour l'instant.</p>
+        <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border text-center">
+          <p className="text-muted">Aucun projet pour l'instant.</p>
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-strong"
           >
             Créer mon premier projet
           </button>
