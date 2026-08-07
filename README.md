@@ -47,20 +47,27 @@ GitHub Pages, etc.) — aucun serveur applicatif requis.
 
 ## Déploiement sur GitHub Pages
 
-Le dépôt inclut un workflow GitHub Actions (`.github/workflows/deploy.yml`)
-qui build et publie automatiquement le site sur GitHub Pages à chaque push
-sur `main`.
+`main` ne contient que le **code source** (TypeScript/React) : un navigateur
+ne peut pas l'exécuter tel quel, il faut d'abord le compiler avec Vite. Le
+dépôt inclut donc un workflow GitHub Actions (`.github/workflows/deploy.yml`)
+qui, à chaque push sur `main`, build l'app et publie automatiquement le
+résultat compilé (HTML/CSS/JS statique) sur une branche dédiée **`gh-pages`**
+— générée et mise à jour automatiquement, à ne jamais modifier à la main.
 
-Pour l'activer :
+Pour l'activer (une seule fois) :
 
-1. Sur GitHub, aller dans **Settings → Pages**.
-2. Dans **Build and deployment → Source**, choisir **GitHub Actions**.
-3. Pousser (ou merger) sur `main` : le workflow build l'app et la publie.
-4. L'URL est indiquée dans l'onglet **Actions** du run, ou dans
-   **Settings → Pages** une fois le premier déploiement terminé (typiquement
-   `https://<utilisateur>.github.io/<nom-du-dépôt>/`).
+1. Pousser/merger au moins une fois sur `main` pour que le workflow tourne
+   et crée la branche `gh-pages` (onglet **Actions** du dépôt pour suivre
+   la progression).
+2. Sur GitHub, aller dans **Settings → Pages**.
+3. Dans **Build and deployment → Source**, garder **Deploy from a branch**,
+   puis choisir la branche **`gh-pages`** (dossier `/ (root)`).
+4. L'URL s'affiche en haut de cette même page une fois le déploiement
+   terminé (typiquement `https://<utilisateur>.github.io/<nom-du-dépôt>/`).
 
-Pour lancer un déploiement manuellement sans attendre un push, utiliser
+Les mises à jour suivantes sont automatiques : chaque push sur `main`
+regénère `gh-pages`, pas besoin de retoucher les réglages. Pour lancer un
+déploiement manuellement sans attendre un push, utiliser
 **Actions → Deploy to GitHub Pages → Run workflow**.
 
 Deux choix techniques rendent l'app compatible avec l'hébergement statique
