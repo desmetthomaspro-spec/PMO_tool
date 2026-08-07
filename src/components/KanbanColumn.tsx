@@ -8,6 +8,7 @@ interface KanbanColumnProps {
   label: string;
   tasks: Task[];
   tasksById: Map<string, Task>;
+  criticalIds: Set<string>;
   onAddTask: () => void;
   onTaskClick: (task: Task) => void;
 }
@@ -17,6 +18,7 @@ export function KanbanColumn({
   label,
   tasks,
   tasksById,
+  criticalIds,
   onAddTask,
   onTaskClick,
 }: KanbanColumnProps) {
@@ -66,6 +68,7 @@ export function KanbanColumn({
                 task={task}
                 dependencyTitles={depTitles}
                 blockedByIncomplete={blockedByIncomplete}
+                critical={criticalIds.has(task.id)}
                 onClick={() => onTaskClick(task)}
               />
             );

@@ -12,6 +12,13 @@ export interface GanttRow {
   color: string;
   dependencies: string[];
   overdue?: boolean;
+  critical?: boolean;
+}
+
+export interface GanttMilestone {
+  id: string;
+  label: string;
+  date: string;
 }
 
 export interface GanttGroup {
@@ -19,46 +26,59 @@ export interface GanttGroup {
   label: string;
   color: string;
   rows: GanttRow[];
+  milestones?: GanttMilestone[];
 }
 
 interface GanttChartProps {
   groups: GanttGroup[];
   showGroupHeaders?: boolean;
   onRowClick?: (rowId: string) => void;
+  onMilestoneClick?: (milestoneId: string) => void;
   emptyMessage?: string;
 }
 
 const ROW_HEIGHT = 44;
 const GROUP_HEADER_HEIGHT = 36;
+const MILESTONE_ROW_HEIGHT = 30;
 const SIDEBAR_WIDTH = 260;
 const HEADER_HEIGHT = 52;
 
 type ZoomLevel = 'compact' | 'confortable';
 
+function groupExtraHeight(group: GanttGroup): number {
+  return group.milestones && group.milestones.length > 0 ? MILESTONE_ROW_HEIGHT : 0;
+}
+
 export function GanttChart({
   groups,
   showGroupHeaders = true,
   onRowClick,
+  onMilestoneClick,
   emptyMessage = 'Aucune tâche à afficher.',
 }: GanttChartProps) {
   const [zoom, setZoom] = useState<ZoomLevel>('confortable');
+  const [showCriticalPath, setShowCriticalPath] = useState(false);
   const dayWidth = zoom === 'compact' ? 14 : 32;
 
   const allRows = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
+  const allMilestones = useMemo(() => groups.flatMap((g) => g.milestones ?? []), [groups]);
+  const hasCriticalPath = allRows.some((r) => r.critical);
 
   const { minDate, maxDate, days } = useMemo(() => {
-    if (allRows.length === 0) {
+    if (allRows.length === 0 && allMilestones.length === 0) {
       const start = new Date();
       const end = new Date();
       return { minDate: start, maxDate: end, days: [start] };
     }
-    let min = fromISODate(allRows[0].start);
-    let max = fromISODate(allRows[0].end);
-    for (const row of allRows) {
-      const s = fromISODate(row.start);
-      const e = fromISODate(row.end);
-      if (s < min) min = s;
-      if (e > max) max = e;
+    const dates = [
+      ...allRows.flatMap((r) => [fromISODate(r.start), fromISODate(r.end)]),
+      ...allMilestones.map((m) => fromISODate(m.date)),
+    ];
+    let min = dates[0];
+    let max = dates[0];
+    for (const d of dates) {
+      if (d < min) min = d;
+      if (d > max) max = d;
     }
     const padded = {
       minDate: new Date(min.getFullYear(), min.getMonth(), min.getDate() - 2),
@@ -68,7 +88,7 @@ export function GanttChart({
       ...padded,
       days: eachDayOfInterval({ start: padded.minDate, end: padded.maxDate }),
     };
-  }, [allRows]);
+  }, [allRows, allMilestones]);
 
   const totalWidth = days.length * dayWidth;
 
@@ -84,6 +104,7 @@ export function GanttChart({
     let y = 0;
     for (const group of groups) {
       if (showGroupHeaders) y += GROUP_HEADER_HEIGHT;
+      y += groupExtraHeight(group);
       for (const row of group.rows) {
         const left = dayOffset(row.start) * dayWidth;
         const right = (dayOffset(row.end) + 1) * dayWidth;
@@ -118,7 +139,7 @@ export function GanttChart({
   }, [minDate, maxDate, dayWidth]);
 
   const arrows = useMemo(() => {
-    const paths: { id: string; d: string }[] = [];
+    const paths: { id: string; d: string; critical: boolean }[] = [];
     for (const group of groups) {
       for (const row of group.rows) {
         for (const depId of row.dependencies) {
@@ -131,14 +152,15 @@ export function GanttChart({
           const x2 = to.left;
           const c = Math.max(20, Math.abs(x2 - x1) / 2);
           const d = `M ${x1} ${y1} C ${x1 + c} ${y1}, ${x2 - c} ${y2}, ${x2 - 6} ${y2}`;
-          paths.push({ id: `${depId}->${row.id}`, d });
+          const depRow = group.rows.find((r) => r.id === depId) ?? allRows.find((r) => r.id === depId);
+          paths.push({ id: `${depId}->${row.id}`, d, critical: Boolean(row.critical && depRow?.critical) });
         }
       }
     }
     return paths;
-  }, [groups, xByRowId, yCenters]);
+  }, [groups, xByRowId, yCenters, allRows]);
 
-  if (allRows.length === 0) {
+  if (allRows.length === 0 && allMilestones.length === 0) {
     return (
       <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface text-sm text-subtle">
         {emptyMessage}
@@ -148,8 +170,8 @@ export function GanttChart({
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border px-3 py-2">
-        <div className="flex items-center gap-4 text-xs text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted sm:gap-4">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-accent" /> Avancement
           </span>
@@ -162,22 +184,38 @@ export function GanttChart({
             </svg>
             Dépendance
           </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rotate-45 bg-warning" /> Jalon
+          </span>
         </div>
-        <div className="flex gap-1 rounded-lg bg-canvas p-0.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setZoom('compact')}
-            className={`rounded-md px-2 py-1 font-medium ${zoom === 'compact' ? 'bg-surface shadow-sm' : 'text-muted'}`}
-          >
-            Compact
-          </button>
-          <button
-            type="button"
-            onClick={() => setZoom('confortable')}
-            className={`rounded-md px-2 py-1 font-medium ${zoom === 'confortable' ? 'bg-surface shadow-sm' : 'text-muted'}`}
-          >
-            Détaillé
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {hasCriticalPath && (
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-strong px-2.5 py-1 text-xs text-fg">
+              <input
+                type="checkbox"
+                checked={showCriticalPath}
+                onChange={(e) => setShowCriticalPath(e.target.checked)}
+                className="accent-danger"
+              />
+              Chemin critique
+            </label>
+          )}
+          <div className="flex gap-1 rounded-lg bg-canvas p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setZoom('compact')}
+              className={`rounded-md px-2 py-1 font-medium ${zoom === 'compact' ? 'bg-surface shadow-sm' : 'text-muted'}`}
+            >
+              Compact
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom('confortable')}
+              className={`rounded-md px-2 py-1 font-medium ${zoom === 'confortable' ? 'bg-surface shadow-sm' : 'text-muted'}`}
+            >
+              Détaillé
+            </button>
+          </div>
         </div>
       </div>
 
@@ -200,14 +238,25 @@ export function GanttChart({
                   <span className="truncate">{group.label}</span>
                 </div>
               )}
+              {groupExtraHeight(group) > 0 && (
+                <div
+                  style={{ height: MILESTONE_ROW_HEIGHT }}
+                  className="flex items-center px-3 text-[11px] font-medium uppercase tracking-wide text-subtle"
+                >
+                  Jalons
+                </div>
+              )}
               {group.rows.map((row) => (
                 <button
                   key={row.id}
                   type="button"
                   onClick={() => onRowClick?.(row.id)}
                   style={{ height: ROW_HEIGHT }}
-                  className="flex w-full items-center border-b border-hairline px-3 text-left text-sm text-fg hover:bg-surface-hover"
+                  className="flex w-full items-center gap-1.5 border-b border-hairline px-3 text-left text-sm text-fg hover:bg-surface-hover"
                 >
+                  {showCriticalPath && row.critical && (
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" title="Sur le chemin critique" />
+                  )}
                   <span className="truncate">{row.label}</span>
                 </button>
               ))}
@@ -274,27 +323,26 @@ export function GanttChart({
                 height={totalBodyHeight}
               >
                 <defs>
-                  <marker
-                    id="gantt-arrow"
-                    markerWidth="8"
-                    markerHeight="8"
-                    refX="6"
-                    refY="4"
-                    orient="auto"
-                  >
+                  <marker id="gantt-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
                     <path d="M0,0 L8,4 L0,8 Z" fill="var(--color-subtle)" />
                   </marker>
+                  <marker id="gantt-arrow-critical" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="var(--color-danger)" />
+                  </marker>
                 </defs>
-                {arrows.map((a) => (
-                  <path
-                    key={a.id}
-                    d={a.d}
-                    fill="none"
-                    stroke="var(--color-subtle)"
-                    strokeWidth={1.5}
-                    markerEnd="url(#gantt-arrow)"
-                  />
-                ))}
+                {arrows.map((a) => {
+                  const isCriticalArrow = showCriticalPath && a.critical;
+                  return (
+                    <path
+                      key={a.id}
+                      d={a.d}
+                      fill="none"
+                      stroke={isCriticalArrow ? 'var(--color-danger)' : 'var(--color-subtle)'}
+                      strokeWidth={isCriticalArrow ? 2 : 1.5}
+                      markerEnd={isCriticalArrow ? 'url(#gantt-arrow-critical)' : 'url(#gantt-arrow)'}
+                    />
+                  );
+                })}
               </svg>
 
               <div className="relative">
@@ -303,20 +351,43 @@ export function GanttChart({
                     {showGroupHeaders && (
                       <div style={{ height: GROUP_HEADER_HEIGHT }} className="bg-surface-hover/60" />
                     )}
+                    {groupExtraHeight(group) > 0 && (
+                      <div style={{ height: MILESTONE_ROW_HEIGHT }} className="relative">
+                        {(group.milestones ?? []).map((m) => {
+                          const left = dayOffset(m.date) * dayWidth + dayWidth / 2;
+                          return (
+                            <button
+                              key={m.id}
+                              type="button"
+                              onClick={() => onMilestoneClick?.(m.id)}
+                              className="absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5"
+                              style={{ left }}
+                              title={`${m.label} — ${m.date}`}
+                            >
+                              <span className="h-3 w-3 shrink-0 rotate-45 rounded-[2px] bg-warning shadow-sm" />
+                              {dayWidth >= 20 && (
+                                <span className="whitespace-nowrap text-[11px] font-medium text-fg">{m.label}</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                     {group.rows.map((row) => {
                       const left = dayOffset(row.start) * dayWidth;
                       const width = Math.max(dayWidth - 2, (dayOffset(row.end) - dayOffset(row.start) + 1) * dayWidth - 4);
                       const labelInside = width > 90;
+                      const isCritical = showCriticalPath && row.critical;
                       return (
                         <div key={row.id} style={{ height: ROW_HEIGHT }} className="relative border-b border-hairline">
                           <button
                             type="button"
                             onClick={() => onRowClick?.(row.id)}
                             className={`absolute top-1/2 flex -translate-y-1/2 items-center overflow-hidden rounded-md text-left shadow-sm ${
-                              row.overdue ? 'ring-2 ring-danger' : ''
+                              row.overdue ? 'ring-2 ring-danger' : isCritical ? 'ring-2 ring-warning' : ''
                             }`}
                             style={{ left, width, height: 24, backgroundColor: `${row.color}33` }}
-                            title={`${row.label} — ${row.progress}%`}
+                            title={`${row.label} — ${row.progress}%${isCritical ? ' (chemin critique)' : ''}`}
                           >
                             <div
                               className="h-full rounded-md"
