@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './store/AppContext';
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
@@ -8,7 +8,9 @@ import { GlobalGanttPage } from './pages/GlobalGanttPage';
 function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
+      {/* HashRouter: GitHub Pages has no server-side rewrite, so a
+          BrowserRouter deep link (e.g. /projects/xyz) would 404 on refresh. */}
+      <HashRouter>
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Dashboard />} />
@@ -16,7 +18,7 @@ function App() {
             <Route path="/gantt" element={<GlobalGanttPage />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </AppProvider>
   );
 }
