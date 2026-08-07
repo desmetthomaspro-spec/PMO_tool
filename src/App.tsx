@@ -5,6 +5,9 @@ import { Dashboard } from './pages/Dashboard';
 import { ProjectPage } from './pages/ProjectPage';
 import { GlobalGanttPage } from './pages/GlobalGanttPage';
 import { PresentationPage } from './pages/PresentationPage';
+import { WorkloadPage } from './pages/WorkloadPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { TrashHistoryPage } from './pages/TrashHistoryPage';
 
 function App() {
   return (
@@ -17,7 +20,10 @@ function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/projects/:projectId" element={<ProjectPage />} />
             <Route path="/gantt" element={<GlobalGanttPage />} />
+            <Route path="/charge" element={<WorkloadPage />} />
+            <Route path="/rapports" element={<ReportsPage />} />
             <Route path="/presentation" element={<PresentationPage />} />
+            <Route path="/corbeille" element={<TrashHistoryPage />} />
           </Route>
         </Routes>
       </HashRouter>

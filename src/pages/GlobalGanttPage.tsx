@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp, useProjects, useTasks } from '../store/AppContext';
+import { useApp, useMilestones, useProjects, useTasks } from '../store/AppContext';
 import { GanttChart } from '../components/GanttChart';
 import { TaskModal } from '../components/TaskModal';
 import { projectTasksToGroup } from '../utils/gantt';
@@ -8,6 +8,7 @@ import { projectTasksToGroup } from '../utils/gantt';
 export function GlobalGanttPage() {
   const projects = useProjects();
   const tasks = useTasks();
+  const milestones = useMilestones();
   const { updateTask, deleteTask } = useApp();
   const navigate = useNavigate();
   const [editingTaskId, setEditingTaskId] = useState<string | undefined>();
@@ -15,9 +16,15 @@ export function GlobalGanttPage() {
   const groups = useMemo(
     () =>
       projects
-        .map((project) => projectTasksToGroup(project, tasks.filter((t) => t.projectId === project.id)))
+        .map((project) =>
+          projectTasksToGroup(
+            project,
+            tasks.filter((t) => t.projectId === project.id),
+            milestones.filter((m) => m.projectId === project.id),
+          ),
+        )
         .filter((g) => g.rows.length > 0),
-    [projects, tasks],
+    [projects, tasks, milestones],
   );
 
   const editingTask = tasks.find((t) => t.id === editingTaskId);

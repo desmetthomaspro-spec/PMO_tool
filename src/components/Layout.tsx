@@ -1,17 +1,33 @@
+import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
+
+const NAV_LINKS = [
+  { to: '/', label: 'Projets', end: true },
+  { to: '/gantt', label: 'Gantt global', end: false },
+  { to: '/charge', label: 'Charge', end: false },
+  { to: '/rapports', label: 'Rapports', end: false },
+  { to: '/presentation', label: 'Présentation', end: false },
+  { to: '/corbeille', label: 'Corbeille', end: false },
+];
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-2 transition-colors ${
     isActive ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:bg-surface-hover hover:text-fg'
   }`;
 
+const mobileNavLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `block rounded-lg px-3 py-2.5 text-base transition-colors ${
+    isActive ? 'bg-accent-soft text-accent-strong' : 'text-fg hover:bg-surface-hover'
+  }`;
+
 export function Layout() {
   const [theme, toggleTheme] = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-surface">
+      <header className="border-b border-border bg-surface print:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6">
           <NavLink to="/" className="flex items-center gap-2 font-display font-semibold text-fg">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
@@ -23,22 +39,20 @@ export function Layout() {
             </span>
             PMO Tool
           </NavLink>
-          <div className="flex items-center gap-2">
-            <nav className="flex items-center gap-1 text-sm font-medium">
-              <NavLink to="/" end className={navLinkClass}>
-                Projets
+
+          <nav className="hidden items-center gap-1 text-sm font-medium lg:flex">
+            {NAV_LINKS.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end} className={navLinkClass}>
+                {link.label}
               </NavLink>
-              <NavLink to="/gantt" className={navLinkClass}>
-                Gantt global
-              </NavLink>
-              <NavLink to="/presentation" className={navLinkClass}>
-                Présentation
-              </NavLink>
-            </nav>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={toggleTheme}
-              className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-hover hover:text-fg"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-hover hover:text-fg"
               aria-label={theme === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'}
               title={theme === 'dark' ? 'Thème clair' : 'Thème sombre'}
             >
@@ -56,8 +70,42 @@ export function Layout() {
                 </svg>
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-hover hover:text-fg lg:hidden"
+              aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+            >
+              {menuOpen ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+                </svg>
+              )}
+            </button>
           </div>
         </div>
+
+        {menuOpen && (
+          <nav id="mobile-nav" className="border-t border-border px-4 py-2 lg:hidden">
+            {NAV_LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                className={mobileNavLinkClass}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
       </header>
       <main className="flex-1 bg-canvas">
         <Outlet />

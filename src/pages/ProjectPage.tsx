@@ -1,14 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useApp, useProject, useProjectTasks } from '../store/AppContext';
+import { useApp, useProject, useProjectExpenses, useProjectMilestones, useProjectTasks } from '../store/AppContext';
 import { KanbanBoard } from '../components/KanbanBoard';
 import { GanttChart } from '../components/GanttChart';
 import { ProjectModal } from '../components/ProjectModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { TaskModal } from '../components/TaskModal';
+import { MilestoneModal } from '../components/MilestoneModal';
+import { BudgetPanel } from '../components/BudgetPanel';
 import { projectTasksToGroup } from '../utils/gantt';
+import type { Milestone } from '../types';
 
-type Tab = 'kanban' | 'gantt';
+type Tab = 'kanban' | 'gantt' | 'budget';
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'kanban', label: 'Kanban' },
+  { id: 'gantt', label: 'Gantt' },
+  { id: 'budget', label: 'Budget' },
+];
 
 export function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -16,12 +25,17 @@ export function ProjectPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const project = useProject(projectId);
   const tasks = useProjectTasks(projectId);
-  const { updateProject, deleteProject, updateTask, deleteTask } = useApp();
+  const milestones = useProjectMilestones(projectId);
+  const expenses = useProjectExpenses(projectId);
+  const { updateProject, deleteProject, updateTask, deleteTask, addMilestone, updateMilestone, deleteMilestone } =
+    useApp();
 
   const [tab, setTab] = useState<Tab>('kanban');
   const [editingProject, setEditingProject] = useState(false);
   const [deletingProject, setDeletingProject] = useState(false);
   const [ganttEditingTaskId, setGanttEditingTaskId] = useState<string | undefined>();
+  const [editingMilestone, setEditingMilestone] = useState<Milestone | undefined>();
+  const [creatingMilestone, setCreatingMilestone] = useState(false);
 
   // Deep-link support: /projects/:id?task=<taskId> opens that task's modal directly.
   useEffect(() => {
@@ -79,37 +93,45 @@ export function ProjectPage() {
         </div>
       </div>
 
-      <div className="mb-4 flex gap-1 border-b border-border">
-        <button
-          type="button"
-          onClick={() => setTab('kanban')}
-          className={`border-b-2 px-3 py-2 text-sm font-medium ${
-            tab === 'kanban' ? 'border-accent text-accent-strong' : 'border-transparent text-muted hover:text-fg'
-          }`}
-        >
-          Kanban
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('gantt')}
-          className={`border-b-2 px-3 py-2 text-sm font-medium ${
-            tab === 'gantt' ? 'border-accent text-accent-strong' : 'border-transparent text-muted hover:text-fg'
-          }`}
-        >
-          Gantt
-        </button>
+      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`shrink-0 border-b-2 px-3 py-2 text-sm font-medium ${
+              tab === t.id ? 'border-accent text-accent-strong' : 'border-transparent text-muted hover:text-fg'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {tab === 'kanban' ? (
-        <KanbanBoard projectId={project.id} tasks={tasks} />
-      ) : (
-        <GanttChart
-          groups={[projectTasksToGroup(project, tasks)]}
-          showGroupHeaders={false}
-          onRowClick={(id) => setGanttEditingTaskId(id)}
-          emptyMessage="Ajoutez des tâches dans le Kanban pour les voir apparaître ici."
-        />
+      {tab === 'kanban' && <KanbanBoard projectId={project.id} tasks={tasks} />}
+
+      {tab === 'gantt' && (
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setCreatingMilestone(true)}
+              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-fg hover:bg-surface-hover"
+            >
+              + Jalon
+            </button>
+          </div>
+          <GanttChart
+            groups={[projectTasksToGroup(project, tasks, milestones)]}
+            showGroupHeaders={false}
+            onRowClick={(id) => setGanttEditingTaskId(id)}
+            onMilestoneClick={(id) => setEditingMilestone(milestones.find((m) => m.id === id))}
+            emptyMessage="Ajoutez des tâches dans le Kanban pour les voir apparaître ici."
+          />
+        </div>
       )}
+
+      {tab === 'budget' && <BudgetPanel project={project} expenses={expenses} />}
 
       {editingProject && (
         <ProjectModal
@@ -125,7 +147,7 @@ export function ProjectPage() {
       {deletingProject && (
         <ConfirmDialog
           title="Supprimer le projet"
-          message={`Voulez-vous vraiment supprimer "${project.name}" ? Toutes ses tâches seront également supprimées.`}
+          message={`"${project.name}" et ses tâches seront déplacés vers la corbeille — récupérables depuis "Corbeille" tant qu'elle n'est pas vidée.`}
           onConfirm={() => {
             deleteProject(project.id);
             navigate('/');
@@ -148,6 +170,27 @@ export function ProjectPage() {
             setGanttEditingTaskId(undefined);
           }}
           onClose={() => setGanttEditingTaskId(undefined)}
+        />
+      )}
+
+      {(creatingMilestone || editingMilestone) && (
+        <MilestoneModal
+          projectId={project.id}
+          milestone={editingMilestone}
+          onSave={(m) => {
+            if (editingMilestone) updateMilestone(m);
+            else addMilestone(m);
+            setCreatingMilestone(false);
+            setEditingMilestone(undefined);
+          }}
+          onDelete={(id) => {
+            deleteMilestone(id);
+            setEditingMilestone(undefined);
+          }}
+          onClose={() => {
+            setCreatingMilestone(false);
+            setEditingMilestone(undefined);
+          }}
         />
       )}
     </div>

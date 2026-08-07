@@ -126,3 +126,33 @@ h1, h2, h3 {
   background-color: var(--color-border-strong);
   border-radius: 9999px;
 }
+
+/* === Print: force a plain, paper-friendly render regardless of the active
+   theme — screen-only chrome (nav, buttons, drag handles) is stripped via
+   `print:hidden` on the relevant components; this covers what Tailwind's
+   print variant can't reach (semantic tokens, shadows, backgrounds). */
+@media print {
+  html, body, #root {
+    height: auto;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body {
+    font-size: 12pt;
+  }
+
+  main {
+    background: #fff !important;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+}

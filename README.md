@@ -7,18 +7,34 @@ entre tâches — par projet ou tous projets confondus.
 
 ## Fonctionnalités
 
-- **Projets** : création, modification, suppression, avec couleur et description.
-- **Tâches** (sous-étapes) : titre, description, statut, dates de début/fin,
+- **Projets** : création, modification, suppression, avec couleur, description et budget.
+- **Tâches** : titre, description, statut, priorité, tags, sous-tâches,
+  charge estimée, temps passé (journal d'entrées), dates de début/fin,
   progression, dépendances vers d'autres tâches du même projet.
 - **Vue Kanban** par projet : colonnes *À faire / En cours / En revue / Terminé*,
-  glisser-déposer pour changer une tâche de statut ou la réordonner.
+  glisser-déposer pour changer une tâche de statut ou la réordonner, recherche
+  et filtres (tag, priorité), bascule **chemin critique**.
 - **Vue Gantt par projet** : barres positionnées sur une frise chronologique,
-  flèches de dépendance entre tâches, ligne "aujourd'hui", zoom compact/détaillé.
-- **Vue Gantt globale** (`/gantt`) : toutes les tâches de tous les projets,
-  regroupées par projet.
+  flèches de dépendance entre tâches, **jalons** (marqueurs losange), ligne
+  "aujourd'hui", **chemin critique** (méthode CPM), zoom compact/détaillé.
+- **Vue Gantt globale** (`/gantt`) : toutes les tâches et jalons de tous les
+  projets, regroupés par projet.
+- **Charge de travail** (`/charge`) : répartition des heures estimées des
+  tâches en cours sur leurs jours ouvrés, comparée à une capacité quotidienne
+  configurable, avec prise en compte des jours d'indisponibilité (congés).
+- **Budget** (onglet par projet) : suivi budget vs dépenses, avec journal
+  des dépenses.
+- **Rapports** (`/rapports`) : avancement, retards, heures passées/estimées,
+  dépenses, répartition par statut/priorité, courbe des tâches terminées sur
+  30 jours, export CSV, export PDF (impression navigateur).
 - **Tableau de bord** (page d'accueil) : échéances proches (7 jours), tâches
   en retard, et tâches bloquantes (celles dont dépendent le plus d'autres
   tâches) — cliquer sur une tâche ouvre directement sa fiche.
+- **Corbeille & historique** (`/corbeille`) : les projets et tâches supprimés
+  sont déplacés vers une corbeille (restauration ou suppression définitive),
+  un journal d'audit trace les créations/modifications/suppressions/changements
+  de statut, et une sauvegarde complète des données est exportable/importable
+  en JSON.
 - **Génération de présentation** (`/presentation`) : sélectionnez un ou
   plusieurs projets pour générer un support HTML/CSS autonome (fixe 16:9,
   animé, exportable en un seul fichier) résumant avancement, échéances et
@@ -28,6 +44,8 @@ entre tâches — par projet ou tous projets confondus.
 - Protection contre les **dépendances circulaires** lors de l'ajout d'une dépendance.
 - **Thème clair/sombre**, avec bascule persistée et typographie distinctive
   (Fraunces + Work Sans) — voir « Système de design » ci-dessous.
+- **Responsive** : navigation adaptée (menu hamburger en dessous de `lg`),
+  mise en page fluide jusqu'au mobile.
 
 ## Lancer le projet en local
 
@@ -150,9 +168,11 @@ l'application et ses exports.
 
 ```
 src/
-  types.ts               modèles de données (Project, Task, statuts, couleurs)
-  store/                  état applicatif (Context + reducer) + persistance localStorage
-  utils/                  dates, détection de cycles de dépendances, adaptation Gantt
-  components/             Kanban, Gantt, modales de projet/tâche, layout
-  pages/                  Dashboard, page Projet (Kanban/Gantt), Gantt global
+  types.ts               modèles de données (Project, Task, Milestone, Expense, Trash, Audit, Settings…)
+  store/                  état applicatif (Context + reducer), migration/normalisation, persistance localStorage
+  utils/                  dates, cycles de dépendances, adaptation Gantt, chemin critique (CPM),
+                          charge de travail, export CSV, courbe de rapports
+  components/             Kanban, Gantt, modales (projet/tâche/jalon/dépense), budget, layout
+  pages/                  Dashboard, page Projet (Kanban/Gantt/Budget), Gantt global,
+                          Charge de travail, Rapports, Corbeille & historique
 ```

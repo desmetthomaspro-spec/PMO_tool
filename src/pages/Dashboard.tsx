@@ -90,7 +90,7 @@ export function Dashboard() {
       {deletingProject && (
         <ConfirmDialog
           title="Supprimer le projet"
-          message={`Voulez-vous vraiment supprimer "${deletingProject.name}" ? Toutes ses tâches seront également supprimées.`}
+          message={`"${deletingProject.name}" et ses tâches seront déplacés vers la corbeille — récupérables depuis "Corbeille" tant qu'elle n'est pas vidée.`}
           onConfirm={() => {
             deleteProject(deletingProject.id);
             setDeletingProject(undefined);
