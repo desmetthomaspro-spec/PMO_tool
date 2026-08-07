@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp, useProject, useProjectTasks } from '../store/AppContext';
 import { KanbanBoard } from '../components/KanbanBoard';
 import { GanttChart } from '../components/GanttChart';
@@ -13,6 +13,7 @@ type Tab = 'kanban' | 'gantt';
 export function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const project = useProject(projectId);
   const tasks = useProjectTasks(projectId);
   const { updateProject, deleteProject, updateTask, deleteTask } = useApp();
@@ -21,6 +22,18 @@ export function ProjectPage() {
   const [editingProject, setEditingProject] = useState(false);
   const [deletingProject, setDeletingProject] = useState(false);
   const [ganttEditingTaskId, setGanttEditingTaskId] = useState<string | undefined>();
+
+  // Deep-link support: /projects/:id?task=<taskId> opens that task's modal directly.
+  useEffect(() => {
+    const taskId = searchParams.get('task');
+    if (taskId) {
+      setGanttEditingTaskId(taskId);
+      const next = new URLSearchParams(searchParams);
+      next.delete('task');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   if (!project) {
     return <Navigate to="/" replace />;

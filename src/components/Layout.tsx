@@ -37,6 +37,16 @@ export function Layout() {
             >
               Gantt global
             </NavLink>
+            <NavLink
+              to="/presentation"
+              className={({ isActive }) =>
+                `rounded-lg px-3 py-2 transition-colors ${
+                  isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100'
+                }`
+              }
+            >
+              Présentation
+            </NavLink>
           </nav>
         </div>
       </header>

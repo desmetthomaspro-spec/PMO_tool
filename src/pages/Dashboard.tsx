@@ -1,14 +1,17 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp, useProjects, useTasks } from '../store/AppContext';
 import type { Project } from '../types';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectModal } from '../components/ProjectModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { InsightsPanel } from '../components/InsightsPanel';
 
 export function Dashboard() {
   const projects = useProjects();
   const tasks = useTasks();
   const { addProject, updateProject, deleteProject } = useApp();
+  const navigate = useNavigate();
 
   const [editingProject, setEditingProject] = useState<Project | undefined>();
   const [creating, setCreating] = useState(false);
@@ -34,6 +37,14 @@ export function Dashboard() {
           Nouveau projet
         </button>
       </div>
+
+      {projects.length > 0 && (
+        <InsightsPanel
+          projects={projects}
+          tasks={tasks}
+          onSelectTask={(task) => navigate(`/projects/${task.projectId}?task=${task.id}`)}
+        />
+      )}
 
       {projects.length === 0 ? (
         <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-200 text-center">

@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { ProjectPage } from './pages/ProjectPage';
 import { GlobalGanttPage } from './pages/GlobalGanttPage';
+import { PresentationPage } from './pages/PresentationPage';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/projects/:projectId" element={<ProjectPage />} />
             <Route path="/gantt" element={<GlobalGanttPage />} />
+            <Route path="/presentation" element={<PresentationPage />} />
           </Route>
         </Routes>
       </HashRouter>
