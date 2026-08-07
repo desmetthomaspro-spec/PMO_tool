@@ -83,33 +83,33 @@ export function TaskModal({
     <Modal title={task ? 'Modifier la tâche' : 'Nouvelle tâche'} onClose={onClose} wide>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Titre</label>
+          <label className="mb-1 block text-sm font-medium text-fg">Titre</label>
           <input
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
             placeholder="Ex : Maquettes UI"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Description</label>
+          <label className="mb-1 block text-sm font-medium text-fg">Description</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
             placeholder="Optionnel"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="col-span-2 sm:col-span-1">
-            <label className="mb-1 block text-sm font-medium text-slate-700">Statut</label>
+            <label className="mb-1 block text-sm font-medium text-fg">Statut</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as TaskStatus)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
             >
               {STATUS_COLUMNS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -119,25 +119,25 @@ export function TaskModal({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Début</label>
+            <label className="mb-1 block text-sm font-medium text-fg">Début</label>
             <input
               type="date"
               value={start}
               onChange={(e) => setStart(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Fin</label>
+            <label className="mb-1 block text-sm font-medium text-fg">Fin</label>
             <input
               type="date"
               value={end}
               onChange={(e) => setEnd(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
             />
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-sm font-medium text-fg">
               Progression : {progress}%
             </label>
             <input
@@ -147,29 +147,29 @@ export function TaskModal({
               step={5}
               value={progress}
               onChange={(e) => setProgress(Number(e.target.value))}
-              className="w-full accent-blue-600"
+              className="w-full accent-accent"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label className="mb-2 block text-sm font-medium text-fg">
             Dépendances (tâches à terminer avant celle-ci)
           </label>
           {selectableTasks.length === 0 ? (
-            <p className="text-sm text-slate-400">Aucune autre tâche dans ce projet.</p>
+            <p className="text-sm text-subtle">Aucune autre tâche dans ce projet.</p>
           ) : (
-            <div className="max-h-40 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2">
+            <div className="max-h-40 space-y-1 overflow-y-auto rounded-lg border border-border p-2">
               {selectableTasks.map((t) => (
                 <label
                   key={t.id}
-                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-slate-50"
+                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-surface-hover"
                 >
                   <input
                     type="checkbox"
                     checked={dependencies.includes(t.id)}
                     onChange={() => toggleDependency(t.id)}
-                    className="accent-blue-600"
+                    className="accent-accent"
                   />
                   <span className="truncate">{t.title}</span>
                 </label>
@@ -178,7 +178,7 @@ export function TaskModal({
           )}
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
         <div className="flex items-center justify-between pt-2">
           <div>
@@ -186,25 +186,25 @@ export function TaskModal({
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-danger hover:bg-danger-soft"
               >
                 Supprimer
               </button>
             )}
             {task && onDelete && confirmingDelete && (
               <div className="flex items-center gap-2">
-                <span className="text-sm text-slate-600">Confirmer ?</span>
+                <span className="text-sm text-muted">Confirmer ?</span>
                 <button
                   type="button"
                   onClick={() => onDelete(task.id)}
-                  className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
+                  className="rounded-lg bg-danger px-3 py-1.5 text-sm font-medium text-danger-fg hover:bg-danger-strong"
                 >
                   Oui, supprimer
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmingDelete(false)}
-                  className="rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+                  className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-surface-hover"
                 >
                   Annuler
                 </button>
@@ -215,13 +215,13 @@ export function TaskModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-fg hover:bg-surface-hover"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-strong"
             >
               Enregistrer
             </button>

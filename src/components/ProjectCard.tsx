@@ -17,12 +17,12 @@ export function ProjectCard({ project, tasks, onEdit, onDelete }: ProjectCardPro
   return (
     <div
       onClick={() => navigate(`/projects/${project.id}`)}
-      className="group flex cursor-pointer flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+      className="group flex cursor-pointer flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm transition-shadow hover:shadow-md"
     >
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: project.color }} />
-          <h3 className="font-semibold text-slate-900">{project.name}</h3>
+          <h3 className="font-display font-semibold text-fg">{project.name}</h3>
         </div>
         <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
           <button
@@ -31,7 +31,7 @@ export function ProjectCard({ project, tasks, onEdit, onDelete }: ProjectCardPro
               e.stopPropagation();
               onEdit();
             }}
-            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded p-1 text-subtle hover:bg-surface-hover hover:text-fg"
             aria-label="Modifier"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -44,7 +44,7 @@ export function ProjectCard({ project, tasks, onEdit, onDelete }: ProjectCardPro
               e.stopPropagation();
               onDelete();
             }}
-            className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+            className="rounded p-1 text-subtle hover:bg-danger-soft hover:text-danger"
             aria-label="Supprimer"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -55,17 +55,17 @@ export function ProjectCard({ project, tasks, onEdit, onDelete }: ProjectCardPro
       </div>
 
       {project.description && (
-        <p className="line-clamp-2 text-sm text-slate-500">{project.description}</p>
+        <p className="line-clamp-2 text-sm text-muted">{project.description}</p>
       )}
 
       <div className="mt-auto space-y-1.5">
-        <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="flex items-center justify-between text-xs text-muted">
           <span>
             {done}/{total} tâche{total > 1 ? 's' : ''} terminée{done > 1 ? 's' : ''}
           </span>
-          <span className="font-medium text-slate-700">{avgProgress}%</span>
+          <span className="font-display font-medium text-fg">{avgProgress}%</span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-canvas">
           <div
             className="h-full rounded-full"
             style={{ width: `${avgProgress}%`, backgroundColor: project.color }}

@@ -21,9 +21,9 @@ interface InsightCardProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<InsightItem['metaTone']>, string> = {
-  default: 'text-slate-500',
-  warning: 'text-amber-600',
-  danger: 'text-red-600',
+  default: 'text-muted',
+  warning: 'text-warning',
+  danger: 'text-danger',
 };
 
 export function InsightCard({
@@ -40,19 +40,19 @@ export function InsightCard({
   const remaining = items.length - visible.length;
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="flex flex-col rounded-xl border border-border bg-surface p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${accentClass}`}>
             {icon}
           </span>
-          <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+          <h3 className="text-sm font-semibold text-fg">{title}</h3>
         </div>
-        <span className="text-2xl font-semibold text-slate-900">{count}</span>
+        <span className="font-display text-2xl font-semibold text-fg">{count}</span>
       </div>
 
       {visible.length === 0 ? (
-        <p className="flex flex-1 items-center justify-center py-6 text-center text-sm text-slate-400">
+        <p className="flex flex-1 items-center justify-center py-6 text-center text-sm text-subtle">
           {emptyMessage}
         </p>
       ) : (
@@ -62,15 +62,15 @@ export function InsightCard({
               <button
                 type="button"
                 onClick={() => onSelect(item.id)}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-slate-50"
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-surface-hover"
               >
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: item.projectColor }}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-slate-800">{item.title}</span>
-                  <span className="block truncate text-xs text-slate-400">{item.projectName}</span>
+                  <span className="block truncate text-sm text-fg">{item.title}</span>
+                  <span className="block truncate text-xs text-subtle">{item.projectName}</span>
                 </span>
                 <span
                   className={`shrink-0 text-xs font-medium ${TONE_CLASSES[item.metaTone ?? 'default']}`}
@@ -84,7 +84,7 @@ export function InsightCard({
       )}
 
       {remaining > 0 && (
-        <p className="mt-2 text-center text-xs text-slate-400">+{remaining} autre{remaining > 1 ? 's' : ''}</p>
+        <p className="mt-2 text-center text-xs text-subtle">+{remaining} autre{remaining > 1 ? 's' : ''}</p>
       )}
     </div>
   );

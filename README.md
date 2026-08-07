@@ -26,6 +26,8 @@ entre tâches — par projet ou tous projets confondus.
 - **Persistance locale** : toutes les données sont sauvegardées dans le
   `localStorage` du navigateur — aucun serveur ni base de données à installer.
 - Protection contre les **dépendances circulaires** lors de l'ajout d'une dépendance.
+- **Thème clair/sombre**, avec bascule persistée et typographie distinctive
+  (Fraunces + Work Sans) — voir « Système de design » ci-dessous.
 
 ## Lancer le projet en local
 
@@ -107,6 +109,32 @@ converser sur le style au moment de la génération), un seul système visuel
 habituel du skill (3 previews de style, questions-réponses) ; les
 diapositives restent, elles, entièrement générées dynamiquement à partir des
 données réelles des projets sélectionnés.
+
+## Système de design
+
+L'interface applique les principes du skill Claude
+[`power-design`](https://github.com/ItsssssJack/power-design) (vendu dans
+`.claude/skills/power-design/`, licence MIT — voir `principles/web-principles.md`
+pour les 20 règles suivies) :
+
+- **Tokens de couleur sémantiques** (`src/index.css`) : les composants ne
+  référencent jamais une couleur brute (`slate-500`, `blue-600`…) mais des
+  rôles (`bg-surface`, `text-fg`, `text-muted`, `border-border`, `bg-accent`,
+  `text-danger`…). Le mode sombre redéfinit uniquement ces tokens sous
+  `[data-theme="dark"]` — aucun composant n'a besoin de connaître le thème
+  actif. Bascule dans l'en-tête, persistée en `localStorage`, appliquée avant
+  le premier rendu (script inline dans `index.html`) pour éviter le flash du
+  mauvais thème.
+- **Typographie distinctive** : Fraunces (titres, gros chiffres) + Work Sans
+  (texte courant) via Google Fonts — pas de police système générique.
+- **États de focus visibles** : un seul style `:focus-visible` global (≥2px,
+  couleur d'accent) couvre tous les éléments interactifs au clavier, sans
+  anneau visible pour la souris.
+- `prefers-reduced-motion` respecté globalement.
+
+Le même tandem Fraunces/Work Sans est utilisé par le générateur de
+présentation (voir plus haut), pour une identité visuelle cohérente entre
+l'application et ses exports.
 
 ## Stack technique
 

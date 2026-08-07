@@ -64,7 +64,7 @@ export function InsightsPanel({ projects, tasks, onSelectTask }: InsightsPanelPr
     <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
       <InsightCard
         title="Échéances proches"
-        accentClass="bg-amber-50 text-amber-600"
+        accentClass="bg-warning-soft text-warning"
         icon={
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="9" />
@@ -78,7 +78,7 @@ export function InsightsPanel({ projects, tasks, onSelectTask }: InsightsPanelPr
       />
       <InsightCard
         title="En retard"
-        accentClass="bg-red-50 text-red-600"
+        accentClass="bg-danger-soft text-danger"
         icon={
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 9v4M12 17h.01" strokeLinecap="round" />
@@ -92,7 +92,7 @@ export function InsightsPanel({ projects, tasks, onSelectTask }: InsightsPanelPr
       />
       <InsightCard
         title="Tâches bloquantes"
-        accentClass="bg-violet-50 text-violet-600"
+        accentClass="bg-violet-soft text-violet"
         icon={
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07l-1.5 1.5" strokeLinecap="round" />

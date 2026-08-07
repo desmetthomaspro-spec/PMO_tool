@@ -140,41 +140,41 @@ export function GanttChart({
 
   if (allRows.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-sm text-slate-400">
+      <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface text-sm text-subtle">
         {emptyMessage}
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
-        <div className="flex items-center gap-4 text-xs text-slate-500">
+    <div className="overflow-hidden rounded-xl border border-border bg-surface">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <div className="flex items-center gap-4 text-xs text-muted">
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-blue-500" /> Avancement
+            <span className="h-2.5 w-2.5 rounded-sm bg-accent" /> Avancement
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-0.5 bg-red-400" /> Aujourd'hui
+            <span className="h-2.5 w-0.5 bg-danger" /> Aujourd'hui
           </span>
           <span className="flex items-center gap-1.5">
             <svg width="16" height="8" viewBox="0 0 16 8">
-              <path d="M0 4 H12 M9 1 L13 4 L9 7" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
+              <path d="M0 4 H12 M9 1 L13 4 L9 7" fill="none" stroke="var(--color-subtle)" strokeWidth="1.5" />
             </svg>
             Dépendance
           </span>
         </div>
-        <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 text-xs">
+        <div className="flex gap-1 rounded-lg bg-canvas p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setZoom('compact')}
-            className={`rounded-md px-2 py-1 font-medium ${zoom === 'compact' ? 'bg-white shadow-sm' : 'text-slate-500'}`}
+            className={`rounded-md px-2 py-1 font-medium ${zoom === 'compact' ? 'bg-surface shadow-sm' : 'text-muted'}`}
           >
             Compact
           </button>
           <button
             type="button"
             onClick={() => setZoom('confortable')}
-            className={`rounded-md px-2 py-1 font-medium ${zoom === 'confortable' ? 'bg-white shadow-sm' : 'text-slate-500'}`}
+            className={`rounded-md px-2 py-1 font-medium ${zoom === 'confortable' ? 'bg-surface shadow-sm' : 'text-muted'}`}
           >
             Détaillé
           </button>
@@ -183,9 +183,9 @@ export function GanttChart({
 
       <div className="flex">
         {/* Sidebar */}
-        <div className="shrink-0 border-r border-slate-200" style={{ width: SIDEBAR_WIDTH }}>
-          <div style={{ height: HEADER_HEIGHT }} className="flex items-end border-b border-slate-200 px-3 pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <div className="shrink-0 border-r border-border" style={{ width: SIDEBAR_WIDTH }}>
+          <div style={{ height: HEADER_HEIGHT }} className="flex items-end border-b border-border px-3 pb-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-subtle">
               Tâches
             </span>
           </div>
@@ -194,7 +194,7 @@ export function GanttChart({
               {showGroupHeaders && (
                 <div
                   style={{ height: GROUP_HEADER_HEIGHT }}
-                  className="flex items-center gap-2 bg-slate-50 px-3 text-xs font-semibold text-slate-600"
+                  className="flex items-center gap-2 bg-surface-hover px-3 text-xs font-semibold text-muted"
                 >
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: group.color }} />
                   <span className="truncate">{group.label}</span>
@@ -206,7 +206,7 @@ export function GanttChart({
                   type="button"
                   onClick={() => onRowClick?.(row.id)}
                   style={{ height: ROW_HEIGHT }}
-                  className="flex w-full items-center border-b border-slate-100 px-3 text-left text-sm text-slate-700 hover:bg-slate-50"
+                  className="flex w-full items-center border-b border-hairline px-3 text-left text-sm text-fg hover:bg-surface-hover"
                 >
                   <span className="truncate">{row.label}</span>
                 </button>
@@ -219,13 +219,13 @@ export function GanttChart({
         <div className="flex-1 overflow-x-auto">
           <div style={{ width: totalWidth }}>
             {/* Header */}
-            <div style={{ height: HEADER_HEIGHT }} className="border-b border-slate-200">
-              <div className="flex h-6 items-center border-b border-slate-100">
+            <div style={{ height: HEADER_HEIGHT }} className="border-b border-border">
+              <div className="flex h-6 items-center border-b border-hairline">
                 {monthSegments.map((seg, i) => (
                   <div
                     key={i}
                     style={{ width: seg.days * dayWidth }}
-                    className="shrink-0 truncate border-r border-slate-100 px-2 text-xs font-medium capitalize text-slate-500"
+                    className="shrink-0 truncate border-r border-hairline px-2 text-xs font-medium capitalize text-muted"
                   >
                     {seg.label}
                   </div>
@@ -236,9 +236,9 @@ export function GanttChart({
                   <div
                     key={i}
                     style={{ width: dayWidth }}
-                    className={`shrink-0 border-r border-slate-50 text-center text-[10px] ${
-                      isWeekend(day) ? 'bg-slate-50 text-slate-300' : 'text-slate-400'
-                    } ${isToday(day) ? 'font-bold text-red-500' : ''}`}
+                    className={`shrink-0 border-r border-hairline text-center text-[10px] ${
+                      isWeekend(day) ? 'bg-surface-hover text-subtle' : 'text-subtle'
+                    } ${isToday(day) ? 'font-bold text-danger' : ''}`}
                   >
                     {dayWidth >= 20 ? day.getDate() : ''}
                   </div>
@@ -254,7 +254,7 @@ export function GanttChart({
                   isWeekend(day) ? (
                     <div
                       key={i}
-                      className="absolute top-0 bottom-0 bg-slate-50"
+                      className="absolute top-0 bottom-0 bg-surface-hover"
                       style={{ left: i * dayWidth, width: dayWidth }}
                     />
                   ) : null,
@@ -263,7 +263,7 @@ export function GanttChart({
 
               {todayX !== null && (
                 <div
-                  className="absolute top-0 bottom-0 w-px border-l-2 border-dashed border-red-400"
+                  className="absolute top-0 bottom-0 w-px border-l-2 border-dashed border-danger"
                   style={{ left: todayX }}
                 />
               )}
@@ -282,7 +282,7 @@ export function GanttChart({
                     refY="4"
                     orient="auto"
                   >
-                    <path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8" />
+                    <path d="M0,0 L8,4 L0,8 Z" fill="var(--color-subtle)" />
                   </marker>
                 </defs>
                 {arrows.map((a) => (
@@ -290,7 +290,7 @@ export function GanttChart({
                     key={a.id}
                     d={a.d}
                     fill="none"
-                    stroke="#94a3b8"
+                    stroke="var(--color-subtle)"
                     strokeWidth={1.5}
                     markerEnd="url(#gantt-arrow)"
                   />
@@ -301,19 +301,19 @@ export function GanttChart({
                 {groups.map((group) => (
                   <div key={group.id}>
                     {showGroupHeaders && (
-                      <div style={{ height: GROUP_HEADER_HEIGHT }} className="bg-slate-50/60" />
+                      <div style={{ height: GROUP_HEADER_HEIGHT }} className="bg-surface-hover/60" />
                     )}
                     {group.rows.map((row) => {
                       const left = dayOffset(row.start) * dayWidth;
                       const width = Math.max(dayWidth - 2, (dayOffset(row.end) - dayOffset(row.start) + 1) * dayWidth - 4);
                       const labelInside = width > 90;
                       return (
-                        <div key={row.id} style={{ height: ROW_HEIGHT }} className="relative border-b border-slate-50">
+                        <div key={row.id} style={{ height: ROW_HEIGHT }} className="relative border-b border-hairline">
                           <button
                             type="button"
                             onClick={() => onRowClick?.(row.id)}
                             className={`absolute top-1/2 flex -translate-y-1/2 items-center overflow-hidden rounded-md text-left shadow-sm ${
-                              row.overdue ? 'ring-2 ring-red-400' : ''
+                              row.overdue ? 'ring-2 ring-danger' : ''
                             }`}
                             style={{ left, width, height: 24, backgroundColor: `${row.color}33` }}
                             title={`${row.label} — ${row.progress}%`}
@@ -323,14 +323,14 @@ export function GanttChart({
                               style={{ width: `${row.progress}%`, backgroundColor: row.color }}
                             />
                             {labelInside && (
-                              <span className="absolute inset-0 flex items-center truncate px-2 text-[11px] font-medium text-slate-900">
+                              <span className="absolute inset-0 flex items-center truncate px-2 text-[11px] font-medium text-fg">
                                 {row.label}
                               </span>
                             )}
                           </button>
                           {!labelInside && (
                             <span
-                              className="absolute top-1/2 -translate-y-1/2 truncate text-[11px] font-medium text-slate-600"
+                              className="absolute top-1/2 -translate-y-1/2 truncate text-[11px] font-medium text-muted"
                               style={{ left: left + width + 6, maxWidth: 160 }}
                             >
                               {row.label}

@@ -25,8 +25,8 @@ export function GlobalGanttPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-slate-900">Gantt global</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="font-display text-2xl font-semibold text-fg">Gantt global</h1>
+        <p className="text-sm text-muted">
           Vue d'ensemble de toutes les tâches, tous projets confondus, avec leurs dépendances.
         </p>
       </div>
@@ -58,7 +58,7 @@ export function GlobalGanttPage() {
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="mt-4 text-sm text-slate-500 hover:text-slate-700"
+          className="mt-4 text-sm text-muted hover:text-fg"
         >
           ← Retour aux projets
         </button>
